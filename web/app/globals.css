@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  * {
+    @apply border-ink-200;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-base text-ink-900;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand-600;
+  }
+
+  ::selection {
+    @apply bg-saffron-300 text-ink-950;
+  }
+}
+
+/*
+ * Component classes live in the `components` layer so utilities passed through
+ * `className` (widths, sizes, colours) always win over these defaults.
+ */
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8;
+  }
+
+  .panel {
+    @apply rounded-panel border border-ink-200 bg-white;
+  }
+
+  .input-base {
+    @apply h-11 w-full rounded-control border border-ink-400 bg-white px-3 text-base text-ink-900 transition-colors placeholder:text-ink-500 hover:border-ink-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:cursor-not-allowed disabled:border-ink-200 disabled:bg-ink-50 disabled:text-ink-400 sm:text-sm;
+  }
+
+  .input-base[aria-invalid="true"] {
+    @apply border-red-600 focus:ring-red-200;
+  }
+
+  .input-base[readonly] {
+    @apply bg-ink-50;
+  }
+
+  select.input-base {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2362515c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    @apply pr-9;
+  }
+
+  .label-base {
+    @apply mb-1.5 block text-sm font-medium text-ink-800;
+  }
+
+  .btn-base {
+    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .link {
+    @apply font-semibold text-brand-700 underline decoration-brand-200 decoration-2 underline-offset-4 transition-colors hover:decoration-brand-600;
+  }
+
+  .skeleton {
+    @apply animate-shimmer rounded-md;
+    background: linear-gradient(90deg, #f3eef1 25%, #faf7f9 45%, #f3eef1 65%) 0 0 /
+      200% 100%;
+  }
+
+  .scroll-row {
+    @apply flex overflow-x-auto;
+    scrollbar-width: none;
+  }
+
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Tables become labelled rows on small screens instead of scrolling away. */
+  .data-table {
+    @apply w-full text-left text-sm;
+  }
+
+  .data-table th {
+    @apply whitespace-nowrap border-b border-ink-200 pb-2.5 pr-4 text-xs font-medium text-ink-500 last:pr-0;
+  }
+
+  .data-table td {
+    @apply border-b border-ink-100 py-3.5 pr-4 align-top last:pr-0;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors;
+  }
+
+  @media (max-width: 767px) {
+    .data-table,
+    .data-table tbody,
+    .data-table tr {
+      display: block;
+    }
+
+    .data-table thead {
+      @apply sr-only;
+    }
+
+    .data-table tbody tr {
+      @apply border-b border-ink-200 py-4 first:pt-0 last:border-b-0 last:pb-0;
+    }
+
+    .data-table td {
+      @apply flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-0 py-1.5 pr-0 text-right;
+    }
+
+    .data-table td > * {
+      @apply min-w-0;
+    }
+
+    .data-table td:empty {
+      display: none;
+    }
+
+    .data-table td::before {
+      content: attr(data-label);
+      @apply shrink-0 pt-px text-left text-ink-500;
+    }
+
+    /* The first cell acts as the row's title. */
+    .data-table td:first-child {
+      @apply block text-left;
+    }
+
+    .data-table td:first-child::before {
+      content: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .btn-base {
+      min-height: 44px;
+    }
+  }
+}
+
+/* Sections ease in as they scroll into view, where the browser can tie the
+   animation to scrolling. Elsewhere, and with reduced motion, they are
+   simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

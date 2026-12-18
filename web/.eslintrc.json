@@ -1,0 +1,5 @@
+{
+  "root": true,
+  "extends": ["next/core-web-vitals"],
+  "ignorePatterns": ["lib/api-schema.d.ts", "playwright-report/", "test-results/"]
+}
