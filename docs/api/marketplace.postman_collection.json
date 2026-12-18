@@ -1,0 +1,464 @@
+{
+  "info": {
+    "_postman_id": "8a6f0a52-2a44-4f3e-9a1f-servicebooking",
+    "name": "Service Booking Marketplace",
+    "description": "End-to-end API collection for the marketplace. Start with the Docker stack, run the login requests (they save tokens), then exercise catalog, booking, vendor, and admin endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "vendor_token", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "service_id", "value": "" },
+    { "key": "vendor_id", "value": "" },
+    { "key": "booking_id", "value": "" },
+    { "key": "slot_start", "value": "2027-01-05T09:00:00Z" }
+  ],
+  "item": [
+    {
+      "name": "00 Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('healthy', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "Login customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer1@marketplace.dev\",\n  \"password\": \"Customer123!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.access_token);",
+                  "pm.collectionVariables.set('refresh_token', json.refresh_token);",
+                  "pm.test('logged in', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login vendor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendor1@marketplace.dev\",\n  \"password\": \"Vendor123!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('vendor_token', json.access_token);",
+                  "pm.collectionVariables.set('vendor_id', json.user.id);",
+                  "pm.test('vendor logged in', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@marketplace.dev\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', json.access_token);",
+                  "pm.test('admin logged in', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/auth/refresh", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "refresh"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.access_token);",
+                  "pm.collectionVariables.set('refresh_token', json.refresh_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/me", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Catalog and availability",
+      "item": [
+        {
+          "name": "List services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/services?limit=12&q=cleaning",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "services"],
+              "query": [
+                { "key": "limit", "value": "12" },
+                { "key": "q", "value": "cleaning" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.items && json.items.length) {",
+                  "  pm.collectionVariables.set('service_id', json.items[0].id);",
+                  "  pm.collectionVariables.set('vendor_id', json.items[0].vendor_id);",
+                  "}",
+                  "pm.test('catalog returned', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Service detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/services/{{service_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "services", "{{service_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Bookable slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/vendors/{{vendor_id}}/slots?service_id={{service_id}}&from=2027-01-01T00:00:00Z&to=2027-01-14T00:00:00Z",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "vendors", "{{vendor_id}}", "slots"],
+              "query": [
+                { "key": "service_id", "value": "{{service_id}}" },
+                { "key": "from", "value": "2027-01-01T00:00:00Z" },
+                { "key": "to", "value": "2027-01-14T00:00:00Z" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.slots && json.slots.length) {",
+                  "  pm.collectionVariables.set('slot_start', json.slots[0].start);",
+                  "}",
+                  "pm.test('slots returned', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Booking and payment (mock mode)",
+      "item": [
+        {
+          "name": "Create booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": \"{{service_id}}\",\n  \"starts_at\": \"{{slot_start}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/bookings", "host": ["{{base_url}}"], "path": ["api", "v1", "bookings"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('booking_id', json.id);",
+                  "pm.test('created or slot conflict', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mock pay",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/bookings/{{booking_id}}/mock-pay",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "bookings", "{{booking_id}}", "mock-pay"]
+            }
+          }
+        },
+        {
+          "name": "List my bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/bookings?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "bookings"],
+              "query": [{ "key": "limit", "value": "20" }]
+            }
+          }
+        },
+        {
+          "name": "Booking detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/bookings/{{booking_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "bookings", "{{booking_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Complete booking (vendor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/bookings/{{booking_id}}/complete",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "bookings", "{{booking_id}}", "complete"]
+            }
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Postman demo cancellation\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/bookings/{{booking_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "bookings", "{{booking_id}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Vendor",
+      "item": [
+        {
+          "name": "Vendor profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/vendors/me", "host": ["{{base_url}}"], "path": ["api", "v1", "vendors", "me"] }
+          }
+        },
+        {
+          "name": "Vendor services",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/services/mine", "host": ["{{base_url}}"], "path": ["api", "v1", "services", "mine"] }
+          }
+        },
+        {
+          "name": "Vendor earnings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/vendors/me/earnings", "host": ["{{base_url}}"], "path": ["api", "v1", "vendors", "me", "earnings"] }
+          }
+        },
+        {
+          "name": "Vendor transfers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/vendors/me/transfers", "host": ["{{base_url}}"], "path": ["api", "v1", "vendors", "me", "transfers"] }
+          }
+        },
+        {
+          "name": "Mock onboarding",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/vendors/me/mock-onboard", "host": ["{{base_url}}"], "path": ["api", "v1", "vendors", "me", "mock-onboard"] }
+          }
+        },
+        {
+          "name": "Set availability",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vendor_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rules\": [\n    { \"weekday\": 1, \"start_time\": \"09:00:00\", \"end_time\": \"17:00:00\", \"timezone\": \"Asia/Kolkata\" },\n    { \"weekday\": 2, \"start_time\": \"09:00:00\", \"end_time\": \"17:00:00\", \"timezone\": \"Asia/Kolkata\" }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/v1/vendors/me/availability", "host": ["{{base_url}}"], "path": ["api", "v1", "vendors", "me", "availability"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Admin",
+      "item": [
+        {
+          "name": "Vendors",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/vendors?limit=100",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "admin", "vendors"],
+              "query": [{ "key": "limit", "value": "100" }]
+            }
+          }
+        },
+        {
+          "name": "Global commission",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/admin/commission", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "commission"] }
+          }
+        },
+        {
+          "name": "Update global commission",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"commission_bps\": 1500\n}" },
+            "url": { "raw": "{{base_url}}/api/v1/admin/commission", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "commission"] }
+          }
+        },
+        {
+          "name": "Payments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/payments?limit=100",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "admin", "payments"],
+              "query": [{ "key": "limit", "value": "100" }]
+            }
+          }
+        },
+        {
+          "name": "Refunds",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/admin/refunds?limit=100", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "refunds"] }
+          }
+        },
+        {
+          "name": "Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/admin/webhooks?limit=100", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "webhooks"] }
+          }
+        },
+        {
+          "name": "Audit logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/admin/audit-logs?limit=100", "host": ["{{base_url}}"], "path": ["api", "v1", "admin", "audit-logs"] }
+          }
+        }
+      ]
+    }
+  ]
+}
