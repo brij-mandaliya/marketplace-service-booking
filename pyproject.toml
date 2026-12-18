@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A production-grade service booking marketplace with Stripe Connect split payments"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "Proprietary. View only; see LICENSE" }
 authors = [{ name = "Brij Mandaliya" }]
 dependencies = [
     "fastapi>=0.115,<1.0",

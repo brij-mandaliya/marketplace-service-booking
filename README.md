@@ -734,5 +734,7 @@ service-booking/
 ## License
 
 Copyright (c) 2026 Brij Mandaliya. All Rights Reserved.
-The source is published for viewing only; copying, modification, distribution or
-reuse is not permitted without written permission. See [`LICENSE`](LICENSE).
+This repository is **view only**. You may read the code on GitHub, but you may
+not copy, clone, download, run, modify, distribute, sell or use any part of it,
+or use it to train AI models, without the owner's written permission.
+See [`LICENSE`](LICENSE) for the full terms.

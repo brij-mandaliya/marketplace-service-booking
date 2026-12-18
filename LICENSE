@@ -1,29 +1,64 @@
+PROPRIETARY LICENSE: VIEW ONLY
+
 Copyright (c) 2026 Brij Mandaliya. All Rights Reserved.
 
-This source code and all associated files (the "Software") are the
-proprietary property of the copyright holder.
+1. OWNERSHIP
 
-The Software is made publicly visible for viewing and evaluation purposes
-only. No license or right is granted to any person, except the right to view
-the Software on the website where the copyright holder has published it.
+This source code, its documentation, designs, images, fonts configuration,
+database schema and all other files in this repository (together, the
+"Software") are the exclusive property of Brij Mandaliya (the "Owner") and
+are protected by copyright law and international treaties.
 
-Without the prior written permission of the copyright holder, you may not:
+2. WHAT YOU MAY DO
 
-  1. copy, download for reuse, or reproduce the Software, in whole or in part;
-  2. modify, adapt, translate, or create derivative works of the Software;
-  3. distribute, publish, sublicense, sell, or otherwise make the Software
-     available to any third party;
-  4. use the Software, in whole or in part, in any personal, commercial, or
-     non-commercial project, product, or service; or
-  5. remove or alter this notice.
+You may only view the Software in your web browser on the website where the
+Owner has published it. Nothing else is permitted.
 
-Any use of the Software not expressly permitted above is prohibited.
+3. WHAT YOU MAY NOT DO
+
+Unless the Owner has given you prior written permission, you may not, in
+whole or in part:
+
+  a. copy, clone, download, fork for reuse, save, print or otherwise
+     reproduce the Software;
+  b. install, compile, build, run or execute the Software, or deploy it on
+     any server, device or service;
+  c. use the Software, or any idea, structure, design or code taken from it,
+     in any personal, commercial, non-commercial, educational or internal
+     project, product or service;
+  d. modify, adapt, translate, refactor or create derivative works of the
+     Software;
+  e. distribute, publish, sublicense, sell, rent, lend, share or otherwise
+     make the Software available to anyone;
+  f. use the Software to train, fine-tune or evaluate any machine learning
+     or artificial intelligence model, or include it in any dataset;
+  g. reverse engineer, decompile or extract code, designs or assets from the
+     Software; or
+  h. remove, hide or change this license or any copyright notice.
+
+4. NO LICENSE GRANTED
+
+Viewing the Software does not give you any license, ownership or other
+right in it. All rights not expressly granted in section 2 are reserved by
+the Owner. Any copy you make, including one created by forking or cloning
+through a hosting platform, may not be used for any purpose and must be
+deleted on the Owner's request.
+
+5. TERMINATION AND ENFORCEMENT
+
+Any use of the Software that breaks this license ends your permission to
+view it immediately. The Owner may take any legal action available to
+protect the Software, including claims for damages and injunctions.
+
+6. NO WARRANTY
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE.
+OWNER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE.
 
-For permission requests, contact the copyright holder through GitHub:
-https://github.com/brij-mandaliya
+7. PERMISSION AND PURCHASE ENQUIRIES
+
+To ask for permission to use the Software, or to buy it, contact the Owner
+through GitHub: https://github.com/brij-mandaliya
