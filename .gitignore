@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Node / Next.js
+node_modules/
+web/.next/
+web/out/
+web/.turbo/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# IDEs
+.idea/
+.vscode/
+.DS_Store
+
+# Docker
+pgdata/
+
+# Logs
+*.log
+celerybeat-schedule*
+
+# Local working notes
+IMPROVEMENT_REPORT.md
+service_booking__marketplace_planning.md

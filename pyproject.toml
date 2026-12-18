@@ -1,0 +1,80 @@
+[project]
+name = "service-booking-marketplace"
+version = "0.1.0"
+description = "A production-grade service booking marketplace with Stripe Connect split payments"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Brij Mandaliya" }]
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30",
+    "gunicorn>=22.0",
+    "sqlalchemy[asyncio]>=2.0.30,<2.1",
+    "asyncpg>=0.29",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "email-validator>=2.1",
+    "pyjwt>=2.8",
+    "argon2-cffi>=23.1",
+    "stripe>=10.0",
+    "celery[redis]>=5.4",
+    "redis>=5.0",
+    "slowapi>=0.1.9",
+    "structlog>=24.1",
+    "sentry-sdk[fastapi]>=2.0",
+    "prometheus-fastapi-instrumentator>=7.0",
+    "resend>=2.0",
+    "boto3>=1.34",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "locust>=2.29",
+    "pre-commit>=3.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["service_booking__marketplace_planning.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "SIM105"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*" = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "integration: requires a real PostgreSQL/Redis (docker compose up -d db redis)",
+    "stripe_live: hits the Stripe test-mode API; disabled in CI",
+    "e2e: browser end-to-end tests",
+]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/", "web/", "tests/"]
+
+[tool.coverage.run]
+source = ["app"]
+# Workers move money: they are measured like everything else.
+omit = ["alembic/*"]
+# SQLAlchemy's async layer runs code inside greenlets; trace them too.
+concurrency = ["greenlet", "thread"]

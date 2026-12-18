@@ -1,0 +1,23 @@
+# Build context for the backend image.
+.git
+.github
+.gitignore
+.venv
+**/__pycache__
+**/*.py[cod]
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+.env
+.env.*
+!.env.example
+
+# The frontend has its own build context and image.
+web
+
+# Local-only artefacts.
+service_booking__marketplace_planning.md
+*.log
+.DS_Store
