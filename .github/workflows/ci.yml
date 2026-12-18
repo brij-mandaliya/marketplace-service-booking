@@ -171,7 +171,7 @@ jobs:
           tags: service-booking-web:${{ github.sha }}
 
       - name: Scan API image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: service-booking-api:${{ github.sha }}
           severity: CRITICAL,HIGH
@@ -179,7 +179,7 @@ jobs:
           exit-code: "1"
 
       - name: Scan web image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: service-booking-web:${{ github.sha }}
           severity: CRITICAL,HIGH
