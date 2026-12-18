@@ -1,0 +1,216 @@
+# ---------------------------------------------------------------------------
+# Service Booking Marketplace — self-contained local stack.
+#
+#   docker compose up --build
+#
+# Defaults work with zero configuration. Copy .env.example to .env to override
+# secrets, ports, or payment settings. Compose interpolates ${VARS} from .env.
+# ---------------------------------------------------------------------------
+name: service-booking
+
+x-backend-build: &backend-build
+  context: .
+  dockerfile: docker/Dockerfile
+
+x-backend-environment: &backend-environment
+  APP_ENV: ${APP_ENV:-development}
+  WEB_URL: ${WEB_URL:-http://localhost:3156}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  LOG_JSON: ${LOG_JSON:-false}
+
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-marketplace}:${POSTGRES_PASSWORD:-marketplace}@db:5432/${POSTGRES_DB:-marketplace}
+  DATABASE_URL_SYNC: postgresql+psycopg://${POSTGRES_USER:-marketplace}:${POSTGRES_PASSWORD:-marketplace}@db:5432/${POSTGRES_DB:-marketplace}
+  REDIS_URL: redis://:${REDIS_PASSWORD:-marketplace-redis-dev}@redis:6379/0
+  DB_ECHO: ${DB_ECHO:-false}
+
+  JWT_SECRET: ${JWT_SECRET:-dev-compose-insecure-change-me-0123456789abcdef0123456789abcdef}
+  JWT_ACCESS_TTL_MIN: ${JWT_ACCESS_TTL_MIN:-15}
+  JWT_REFRESH_TTL_DAYS: ${JWT_REFRESH_TTL_DAYS:-30}
+  PASSWORD_RESET_TTL_MIN: ${PASSWORD_RESET_TTL_MIN:-30}
+
+  PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_API_VERSION: ${STRIPE_API_VERSION:-2025-01-27.acacia}
+  STRIPE_CONNECT_REFRESH_URL: ${STRIPE_CONNECT_REFRESH_URL:-http://localhost:3156/vendor/onboarding/refresh}
+  STRIPE_CONNECT_RETURN_URL: ${STRIPE_CONNECT_RETURN_URL:-http://localhost:3156/vendor/onboarding/done}
+
+  DEFAULT_COMMISSION_BPS: ${DEFAULT_COMMISSION_BPS:-1500}
+  BOOKING_HOLD_MINUTES: ${BOOKING_HOLD_MINUTES:-15}
+  AUTO_COMPLETE_GRACE_HOURS: ${AUTO_COMPLETE_GRACE_HOURS:-2}
+  SLOT_STEP_MINUTES: ${SLOT_STEP_MINUTES:-30}
+
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  EMAIL_FROM: ${EMAIL_FROM:-bookings@example.com}
+
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
+  CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:3156","http://127.0.0.1:3156"]}'
+  RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  # Only the web container (which proxies /api/v1) may set X-Forwarded-For;
+  # anything else hitting the API directly cannot spoof its client IP.
+  FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-10.231.47.10}
+
+  SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+  GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+  CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-2}
+  CELERY_LOG_LEVEL: ${CELERY_LOG_LEVEL:-INFO}
+  CELERY_QUEUES: ${CELERY_QUEUES:-default,payments}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-marketplace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marketplace}
+      POSTGRES_DB: ${POSTGRES_DB:-marketplace}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    # Bound to localhost: the database is never reachable from the network.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-marketplace} -d ${POSTGRES_DB:-marketplace}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${REDIS_PASSWORD:-marketplace-redis-dev}",
+      ]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-marketplace-redis-dev}
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  # Runs once per `docker compose up`: schema + idempotent demo seed.
+  migrate:
+    build: *backend-build
+    image: service-booking-api:local
+    command: ["migrate"]
+    environment: *backend-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: *backend-build
+    image: service-booking-api:local
+    command: ["api"]
+    environment: *backend-environment
+    ports:
+      - "${API_PORT:-8200}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: *backend-build
+    image: service-booking-api:local
+    command: ["worker"]
+    environment: *backend-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  beat:
+    build: *backend-build
+    image: service-booking-api:local
+    command: ["beat"]
+    environment: *backend-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        # Relative URL: the web container proxies /api/v1 to the API container.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api/v1}
+        NEXT_PUBLIC_TEST_MODE: ${NEXT_PUBLIC_TEST_MODE:-true}
+        API_PROXY_TARGET: ${API_PROXY_TARGET:-http://api:8000}
+    image: service-booking-web:local
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "${WEB_PORT:-3156}:3000"
+    networks:
+      default:
+        # Fixed address so the API can trust exactly this proxy (FORWARDED_ALLOW_IPS).
+        ipv4_address: ${WEB_CONTAINER_IP:-10.231.47.10}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional: forwards Stripe test-mode webhooks to the API.
+  #   docker compose --profile stripe up stripe-cli
+  # Copy the printed whsec_... into STRIPE_WEBHOOK_SECRET and restart the API.
+  stripe-cli:
+    image: stripe/stripe-cli:v1.56.2
+    profiles: ["stripe"]
+    command: listen --forward-to http://api:8000/webhooks/stripe
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${COMPOSE_SUBNET:-10.231.47.0/24}
+
+volumes:
+  pgdata:
+  redisdata:
